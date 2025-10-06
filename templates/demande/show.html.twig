@@ -1,0 +1,103 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de la demande #{{ demande.id }}{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Détails de la demande #{{ demande.id }}</h1>
+        <div>
+            <a href="{{ path('app_demande_edit', {'id': demande.id}) }}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+            <a href="{{ path('app_demande_index') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Retour à la liste
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Informations de la demande</h5>
+                    <table class="table">
+                        <tr>
+                            <th>ID:</th>
+                            <td>{{ demande.id }}</td>
+                        </tr>
+                        <tr>
+                            <th>Date et heure:</th>
+                            <td>{{ demande.dateHeure|date('d/m/Y H:i') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Besoins spécifiques:</th>
+                            <td>{{ demande.getBesoinSpecial() }}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h5>Équipements nécessaires</h5>
+                    <ul class="list-group">
+                        <li class="list-group-item">
+                            <i class="fas fa-{{ demande.fauteuil ? 'check text-success' : 'times text-danger' }}"></i>
+                            Fauteuil roulant
+                        </li>
+                        <li class="list-group-item">
+                            <i class="fas fa-{{ demande.rampe ? 'check text-success' : 'times text-danger' }}"></i>
+                            Rampe d'accès
+                        </li>
+                        <li class="list-group-item">
+                            <i class="fas fa-{{ demande.accompagnant ? 'check text-success' : 'times text-danger' }}"></i>
+                            Accompagnant
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            {% if demande.courses|length > 0 %}
+                <hr>
+                <h5>Courses associées</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID Course</th>
+                                <th>Chauffeur</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for course in demande.courses %}
+                                <tr>
+                                    <td>{{ course.id }}</td>
+                                    <td>{{ course.chauffeur }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if course.statut == 'terminee' %}bg-success
+                                            {% elseif course.statut == 'en_cours' %}bg-warning
+                                            {% elseif course.statut == 'annulee' %}bg-danger
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ course.getStatutLabel() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ path('app_course_edit', {'id': course.id}) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-info-circle"></i> Aucune course associée à cette demande.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {{ include('demande/_delete_form.html.twig') }}
+{% endblock %}

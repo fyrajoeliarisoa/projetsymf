@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des courses{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Liste des courses</h1>
+        <a href="{{ path('app_course_new') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nouvelle course
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Demande</th>
+                            <th>Chauffeur</th>
+                            <th>Statut</th>
+                            <th>Besoins</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                            <tr>
+                                <td>{{ course.id }}</td>
+                                <td>
+                                    <a href="{{ path('app_demande_show', {'id': course.demande.id}) }}">
+                                        Demande #{{ course.demande.id }}
+                                    </a>
+                                </td>
+                                <td>{{ course.chauffeur }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if course.statut == 'terminee' %}bg-success
+                                        {% elseif course.statut == 'en_cours' %}bg-warning
+                                        {% elseif course.statut == 'annulee' %}bg-danger
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ course.getStatutLabel() }}
+                                    </span>
+                                </td>
+                                <td>{{ course.demande.getBesoinSpecial() }}</td>
+                                <td>{{ course.demande.dateHeure|date('d/m/Y H:i') }}</td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a href="{{ path('app_course_edit', {'id': course.id}) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="post" action="{{ path('app_course_changer_statut', {'id': course.id}) }}" class="d-inline">
+                                            <select name="statut" class="form-select form-select-sm" onchange="this.form.submit()">
+                                                {% for label, value in course.getStatuts() %}
+                                                    <option value="{{ value }}" {{ course.statut == value ? 'selected' : '' }}>
+                                                        {{ label }}
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center">Aucune course trouvée</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
